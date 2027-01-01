@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<title>404 Not Found</title>
+
+	<link rel="stylesheet" href="/assets/css/404_style.css">
+</head>
+<body>
+	<div id="notfound">
+		<div class="notfound">
+			<div class="notfound-404">
+				<h1 id="code">404</h1>
+				<h2 id="message">Page not found</h2>
+			</div>
+			<a id="home-link" href="https://rhyl8.github.io">Homepage</a>
+		</div>
+	</div>
+
+	<script>
+		(function () {
+			const baseUrl = "https://rhyl8.github.io";
+			const copy = {
+				"en-us": {
+					lang: "en-US",
+					title: "404 Not Found",
+					code: "404",
+					message: "Page not found",
+					cta: "Homepage"
+				},
+				"en-gb": {
+					lang: "en-GB",
+					title: "404 Not Found",
+					code: "404",
+					message: "Page not found",
+					cta: "Homepage"
+				},
+				"ja-jp": {
+					lang: "ja-JP",
+					title: "404 ページが見つかりません",
+					code: "404",
+					message: "ページが見つかりません",
+					cta: "ホームページ"
+				},
+				"fr-fr": {
+					lang: "fr-FR",
+					title: "404 Page introuvable",
+					code: "404",
+					message: "Page introuvable",
+					cta: "Page d'accueil"
+				}
+			};
+
+			const aliases = { "en-uk": "en-gb" };
+			const baseFallback = { en: "en-us", ja: "ja-jp", fr: "fr-fr" };
+
+			function pickLocale() {
+				const firstSeg = window.location.pathname
+					.split("/")
+					.filter(Boolean)[0]
+					?.toLowerCase();
+
+				if (firstSeg) {
+					const mappedSeg = aliases[firstSeg] || firstSeg;
+					if (copy[mappedSeg]) return mappedSeg;
+				}
+
+				const prefs = navigator.languages && navigator.languages.length
+					? navigator.languages
+					: [navigator.language || ""];
+
+				for (const raw of prefs) {
+					const tag = raw.trim().toLowerCase().replace(/_/g, "-");
+					const mapped = aliases[tag] || tag;
+					if (copy[mapped]) return mapped;
+
+					const base = mapped.split("-")[0];
+					if (baseFallback[base]) return baseFallback[base];
+				}
+
+				return "en-us";
+			}
+
+			const locale = pickLocale();
+			const t = copy[locale];
+
+			document.documentElement.lang = t.lang;
+			document.title = t.title;
+			document.getElementById("code").textContent = t.code;
+			document.getElementById("message").textContent = t.message;
+
+			const home = document.getElementById("home-link");
+			home.textContent = t.cta;
+			home.href = baseUrl + "/" + locale + "/";
+		})();
+	</script>
+</body>
+</html>
